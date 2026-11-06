@@ -13,8 +13,26 @@ IraqDataset <- read.csv("Dataset of Diabetes .csv")
 library(ggplot2)
 library(dplyr)
 ```
+## Data Exploration
+```{r}
+summary(IraqDataset)
+summary(PimaIndians)
 
-## Filter IraqDataset for Women only
+class(IraqDataset)
+class(PimaIndians)
+
+str(PimaIndians)
+str(IraqDataset)
+
+head(PimaIndians)
+head(IraqDataset)
+
+dim(IraqDataset)
+dim(PimaIndians)
+```
+
+
+## Filter IraqDataset for Women only (Data Wrangling)
 
 ```{r}
 IraqDataset <- filter(IraqDataset, Gender == "F")
@@ -34,6 +52,17 @@ PimaIndians <- PimaIndians %>%
     Glucose >= 126 ~ "Diabetic"))
 
 IraqDataset <- IraqDataset %>%
-  mutate(DiabetesStatus = (HbA1c*28.7) - 46.7)
+  mutate(Glucose = (HbA1c*28.7) - 46.7)
+
+IraqDataset <- IraqDataset %>%
+  mutate(DiabetesStatusG = case_when(
+    Glucose < 100  ~ "Normal",
+    Glucose < 126  ~ "Pre-Diabetic",
+    Glucose >= 126 ~ "Diabetic"))
+
+IraqDataset <- IraqDataset %>%
+  mutate(DiabetesStatusHbA1c = case_when(
+    HbA1c < 5.7  ~ "Normal",
+    Glucose < 6.4  ~ "Pre-Diabetic",
+    Glucose >= 6.5 ~ "Diabetic"))
 ```
-# Testing
