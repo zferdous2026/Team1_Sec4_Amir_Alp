@@ -12,6 +12,8 @@ IraqDataset <- read.csv("Dataset of Diabetes .csv")
 
 library(ggplot2)
 library(dplyr)
+library(tidyr)
+library(janitor)
 ```
 ## Data Exploration
 ```{r}
@@ -31,12 +33,26 @@ dim(IraqDataset)
 dim(PimaIndians)
 ```
 
-
-## Filter IraqDataset for Women only (Data Wrangling)
-
+## Data Cleanup
 ```{r}
-IraqDataset <- filter(IraqDataset, Gender == "F")
+cleanPimaData <- PimaIndians %>%
+  janitor::clean_names() %>%
+  distinct() %>%
+  filter(age >= 0 & age <= 110) %>%
+  filter(glucose > 0) %>%
+  filter(bmi > 1)
+  
+
+cleanIraqData <- IraqDataset %>%
+  janitor::clean_names() %>%
+  distinct() %>%
+  filter(gender == "F") %>%
+  filter(hb_a1c > 1)
+
+
 ```
+
+
 
 ## Setup of first analysis (HbA1c vs Glucose levels)
 
@@ -45,24 +61,22 @@ IraqDataset <- filter(IraqDataset, Gender == "F")
 ## Glucose levels determined by the American Heart Association
 
 ```{r}
-PimaIndians <- PimaIndians %>%
-  mutate(DiabetesStatus = case_when(
-    Glucose < 100  ~ "Normal",
-    Glucose < 126  ~ "Pre-Diabetic",
-    Glucose >= 126 ~ "Diabetic"))
 
-IraqDataset <- IraqDataset %>%
-  mutate(Glucose = (HbA1c*28.7) - 46.7)
+cleanPimaData <- cleanPimaData %>%
+  mutate(hb_a1c = (glucose+46.7)/28.7)
 
-IraqDataset <- IraqDataset %>%
-  mutate(DiabetesStatusG = case_when(
-    Glucose < 100  ~ "Normal",
-    Glucose < 126  ~ "Pre-Diabetic",
-    Glucose >= 126 ~ "Diabetic"))
-
-IraqDataset <- IraqDataset %>%
+cleanPimaData <- cleanPimaData %>%
   mutate(DiabetesStatusHbA1c = case_when(
-    HbA1c < 5.7  ~ "Normal",
-    Glucose < 6.4  ~ "Pre-Diabetic",
-    Glucose >= 6.5 ~ "Diabetic"))
+    hb_a1c < 5.7  ~ "Normal",
+    hb_a1c < 6.5  ~ "Pre-Diabetic",
+    hb_a1c >= 6.5 ~ "Diabetic"))
+
+cleanIraqData <- cleanIraqData %>%
+  mutate(glucose = (hb_a1c*28.7) - 46.7)
+
+cleanIraqData <- cleanIraqData %>%
+  mutate(DiabetesStatusHbA1c = case_when(
+    hb_a1c < 5.7  ~ "Normal",
+    hb_a1c < 6.5  ~ "Pre-Diabetic",
+    hb_a1c >= 6.5 ~ "Diabetic"))
 ```
